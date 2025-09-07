@@ -1,0 +1,20 @@
+tree fcd8cd9df2f9d1c274b88326de82331a76633088
+parent a2d41083a268b502cae2f8b1fe06ed93575bd501
+parent 4d04e4fd25682d7112b214c4c4aad8367af4de15
+author daniel <danielsupernault@gmail.com> 1604015127 -0600
+committer GitHub <noreply@github.com> 1604015127 -0600
+gpgsig -----BEGIN PGP SIGNATURE-----
+ 
+ wsBcBAABCAAQBQJfm1QXCRBK7hj4Ov3rIwAAdHIIAIjT1fL9mcGtI64Uuwoz4Csj
+ qBkKTzsoq28dvqlHRH6PJ0X5s71ZmktWcCEuqoxIzlaIOgSM8BZjaQzjzoZRHDS1
+ rN2//41ySR+UTQ2BoXVCa67vZCTn3OJwvijpYTmKsIJBq7sMbLlrQxh/p9HMu3i5
+ oDnWYclOCD3SwFDUjX2FqW/byKJUeGwRhtIEcHE142Qp1F43+QZvsa8LmEZagnrb
+ Af2EEzDmyTEQT6zd3NUv3Ha0fJiqUXZH57nfrriKh9VeDjm6H3pc9QOmQCXqydbd
+ exKRsaBczM7Y/bj0zEQck7wioVSfep8CizOCsrPj6qiJsqkequ3+vaYWBqTAUTs=
+ =THXg
+ -----END PGP SIGNATURE-----
+ 
+
+Merge pull request #2427 from pixelfed/staging
+
+Update settings view

@@ -8,6 +8,10 @@
 #/.git
 /.git-credentials
 /.gitconfig
+
+# Android SDK files (too large for GitHub)
+commandlinetools-linux-*.zip
+*.zip
 #/.gitignore
 /.idea
 /.phpunit.cache

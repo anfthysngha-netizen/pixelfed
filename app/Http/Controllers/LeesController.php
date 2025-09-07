@@ -11,13 +11,17 @@ use App\Models\LeesVideoLike;
 use App\Models\LeesVideoComment;
 use App\Models\LeesVideoShare;
 use App\Models\LeesVideoView;
+use App\Services\LeesAwsService;
 use App\User;
 
 class LeesController extends Controller
 {
-    public function __construct()
+    protected $leesAwsService;
+
+    public function __construct(LeesAwsService $leesAwsService)
     {
         $this->middleware('auth');
+        $this->leesAwsService = $leesAwsService;
     }
 
     /**
@@ -80,39 +84,48 @@ class LeesController extends Controller
         try {
             $user = Auth::user();
             
-            // Upload video to S3
+            // Upload video using AWS service
             $videoFile = $request->file('video');
-            $videoPath = 'lees/videos/' . $user->id . '/' . uniqid() . '.' . $videoFile->getClientOriginalExtension();
-            $videoUrl = Storage::disk('s3')->putFileAs('', $videoFile, $videoPath, 'public');
+            $videoData = $this->leesAwsService->uploadVideo($videoFile, $user->id);
             
             // Upload thumbnail if provided
-            $thumbnailUrl = null;
+            $thumbnailData = null;
             if ($request->hasFile('thumbnail')) {
                 $thumbnailFile = $request->file('thumbnail');
-                $thumbnailPath = 'lees/thumbnails/' . $user->id . '/' . uniqid() . '.' . $thumbnailFile->getClientOriginalExtension();
-                $thumbnailUrl = Storage::disk('s3')->putFileAs('', $thumbnailFile, $thumbnailPath, 'public');
+                $thumbnailData = $this->leesAwsService->uploadThumbnail($thumbnailFile, $user->id);
             }
+
+            // Get video duration
+            $duration = $this->leesAwsService->getVideoDuration($videoFile);
 
             // Create video record
             $video = LeesVideo::create([
                 'user_id' => $user->id,
-                'video_url' => Storage::disk('s3')->url($videoUrl),
-                'thumbnail_url' => $thumbnailUrl ? Storage::disk('s3')->url($thumbnailUrl) : null,
+                'video_url' => $this->leesAwsService->getCdnUrl($videoData['primary_url']),
+                'thumbnail_url' => $thumbnailData ? $this->leesAwsService->getCdnUrl($thumbnailData['primary_url']) : null,
                 'description' => $request->input('description'),
                 'hashtags' => $request->input('hashtags', []),
                 'song' => $request->input('song'),
                 'is_public' => $request->input('is_public', true),
                 'is_sensitive' => $request->input('is_sensitive', false),
-                'duration' => $this->getVideoDuration($videoFile) // You'll need to implement this
+                'duration' => $duration
             ]);
 
             return response()->json([
                 'message' => 'Video uploaded successfully',
-                'video' => $video->load('user')
+                'video' => $video->load('user'),
+                'aws_data' => [
+                    'video_size' => $videoData['size'],
+                    'thumbnail_size' => $thumbnailData['size'] ?? null,
+                    'backup_enabled' => !is_null($videoData['backup_url'])
+                ]
             ], 201);
 
         } catch (\Exception $e) {
-            return response()->json(['error' => 'Failed to upload video'], 500);
+            return response()->json([
+                'error' => 'Failed to upload video',
+                'message' => $e->getMessage()
+            ], 500);
         }
     }
 
@@ -285,13 +298,49 @@ class LeesController extends Controller
     }
 
     /**
-     * Get video duration (placeholder - you'll need to implement this)
+     * Delete a video
      */
-    private function getVideoDuration($videoFile)
+    public function deleteVideo(Request $request)
     {
-        // This is a placeholder. You would need to use FFmpeg or similar
-        // to get the actual video duration
-        return 30; // Default to 30 seconds
+        $validator = Validator::make($request->all(), [
+            'video_id' => 'required|exists:lees_videos,id'
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        $user = Auth::user();
+        $video = LeesVideo::findOrFail($request->input('video_id'));
+
+        // Check if user owns the video or is admin
+        if ($video->user_id !== $user->id && !$user->is_admin) {
+            return response()->json(['error' => 'Unauthorized'], 403);
+        }
+
+        try {
+            // Delete from AWS S3
+            $deleted = $this->leesAwsService->deleteVideo($video);
+            
+            if ($deleted) {
+                // Delete from database
+                $video->delete();
+                
+                return response()->json([
+                    'message' => 'Video deleted successfully'
+                ]);
+            } else {
+                return response()->json([
+                    'error' => 'Failed to delete video from storage'
+                ], 500);
+            }
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'error' => 'Failed to delete video',
+                'message' => $e->getMessage()
+            ], 500);
+        }
     }
     
     /**

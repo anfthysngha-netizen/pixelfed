@@ -35,6 +35,7 @@ class RouteServiceProvider extends ServiceProvider
     {
         $this->mapApiRoutes();
         $this->mapWebRoutes();
+        $this->mapLeesRoutes();
     }
 
     /**
@@ -75,5 +76,19 @@ class RouteServiceProvider extends ServiceProvider
         Route::middleware('api')
              ->namespace($this->namespace)
              ->group(base_path('routes/api.php'));
+    }
+
+    /**
+     * Define the "lees" routes for the application.
+     *
+     * These routes handle Lees video functionality.
+     *
+     * @return void
+     */
+    protected function mapLeesRoutes()
+    {
+        Route::middleware('web')
+             ->namespace($this->namespace)
+             ->group(base_path('routes/lees.php'));
     }
 }

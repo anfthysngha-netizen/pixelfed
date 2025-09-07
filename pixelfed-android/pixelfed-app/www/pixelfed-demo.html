@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pixelfed المركزي</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            direction: rtl;
+        }
+        
+        .header {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            padding: 1rem;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .header h1 {
+            color: white;
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .header p {
+            color: rgba(255,255,255,0.8);
+            font-size: 1rem;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+        
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .feature-card {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 2rem;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.2);
+            transition: transform 0.3s ease;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .feature-card .icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+        
+        .feature-card h3 {
+            color: white;
+            margin-bottom: 1rem;
+            font-size: 1.3rem;
+        }
+        
+        .feature-card p {
+            color: rgba(255,255,255,0.8);
+            line-height: 1.6;
+        }
+        
+        .demo-section {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .demo-section h2 {
+            color: white;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+        }
+        
+        .post-demo {
+            background: rgba(255,255,255,0.2);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .post-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            margin-left: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        
+        .post-info h4 {
+            color: white;
+            margin-bottom: 0.3rem;
+        }
+        
+        .post-info span {
+            color: rgba(255,255,255,0.7);
+            font-size: 0.9rem;
+        }
+        
+        .post-content {
+            color: white;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+        
+        .post-image {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(45deg, #ff9a9e, #fecfef);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+        
+        .post-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+        
+        .action-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+        
+        .action-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        
+        .lees-section {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .lees-section h2 {
+            color: white;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+        }
+        
+        .lees-demo {
+            background: rgba(255,255,255,0.2);
+            border-radius: 10px;
+            padding: 1.5rem;
+            text-align: center;
+        }
+        
+        .video-placeholder {
+            width: 100%;
+            height: 250px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+        
+        .aws-status {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 2rem;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .aws-status h2 {
+            color: white;
+            margin-bottom: 1rem;
+        }
+        
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .status-item {
+            background: rgba(255,255,255,0.2);
+            padding: 1rem;
+            border-radius: 10px;
+            color: white;
+        }
+        
+        .status-item .service {
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+        
+        .status-item .status {
+            color: #4ade80;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 0.5rem;
+            }
+            
+            .header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .features {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📸 Pixelfed المركزي</h1>
+        <p>منصة مشاركة الصور والفيديوهات المركزية مع AWS</p>
+    </div>
+    
+    <div class="container">
+        <div class="features">
+            <div class="feature-card">
+                <div class="icon">🔒</div>
+                <h3>نظام مركزي آمن</h3>
+                <p>تم تحويل النظام من اللامركزي إلى المركزي مع ضمانات أمان عالية</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="icon">☁️</div>
+                <h3>مدعوم بـ AWS</h3>
+                <p>جميع الخدمات تعمل على خوادم Amazon Web Services</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="icon">🎬</div>
+                <h3>وظيفة Lees</h3>
+                <p>نظام متقدم لمشاركة ومعالجة الفيديوهات</p>
+            </div>
+        </div>
+        
+        <div class="demo-section">
+            <h2>عرض توضيحي للمنصة</h2>
+            
+            <div class="post-demo">
+                <div class="post-header">
+                    <div class="avatar">م</div>
+                    <div class="post-info">
+                        <h4>مستخدم تجريبي</h4>
+                        <span>منذ 5 دقائق</span>
+                    </div>
+                </div>
+                <div class="post-content">
+                    مرحباً بكم في Pixelfed المركزي! هذا مثال على منشور في المنصة الجديدة.
+                </div>
+                <div class="post-image">📷</div>
+                <div class="post-actions">
+                    <button class="action-btn">❤️ إعجاب</button>
+                    <button class="action-btn">💬 تعليق</button>
+                    <button class="action-btn">🔄 مشاركة</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="lees-section">
+            <h2>🎬 وظيفة Lees - مشاركة الفيديوهات</h2>
+            
+            <div class="lees-demo">
+                <div class="video-placeholder">▶️</div>
+                <h3 style="color: white; margin-bottom: 1rem;">فيديو تجريبي</h3>
+                <p style="color: rgba(255,255,255,0.8);">
+                    وظيفة Lees تدعم رفع ومعالجة الفيديوهات بجودة عالية مع التخزين الآمن على AWS S3
+                </p>
+                <div class="post-actions" style="margin-top: 1rem;">
+                    <button class="action-btn">⬆️ رفع فيديو</button>
+                    <button class="action-btn">🎞️ معرض الفيديوهات</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="aws-status">
+            <h2>🔧 حالة خدمات AWS</h2>
+            <div class="status-grid">
+                <div class="status-item">
+                    <div class="service">S3 Storage</div>
+                    <div class="status">✅ متصل</div>
+                </div>
+                <div class="status-item">
+                    <div class="service">RDS Database</div>
+                    <div class="status">✅ متصل</div>
+                </div>
+                <div class="status-item">
+                    <div class="service">ElastiCache</div>
+                    <div class="status">✅ متصل</div>
+                </div>
+                <div class="status-item">
+                    <div class="service">CloudFront</div>
+                    <div class="status">✅ متصل</div>
+                </div>
+                <div class="status-item">
+                    <div class="service">SES Email</div>
+                    <div class="status">✅ متصل</div>
+                </div>
+                <div class="status-item">
+                    <div class="service">Lees Service</div>
+                    <div class="status">✅ متصل</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // إضافة تفاعلية بسيطة
+        document.querySelectorAll('.action-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                this.style.background = 'rgba(255,255,255,0.4)';
+                setTimeout(() => {
+                    this.style.background = 'rgba(255,255,255,0.2)';
+                }, 200);
+            });
+        });
+        
+        // محاكاة تحديث حالة الخدمات
+        setInterval(() => {
+            document.querySelectorAll('.status').forEach(status => {
+                status.textContent = '✅ متصل';
+            });
+        }, 5000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="Content-Security-Policy" content="default-src * 'unsafe-inline' 'unsafe-eval'; script-src * 'unsafe-inline' 'unsafe-eval'; style-src * 'unsafe-inline'; img-src * data: blob: 'unsafe-inline'; font-src * data:; connect-src *;">
+        <meta name="format-detection" content="telephone=no">
+        <meta name="msapplication-tap-highlight" content="no">
+        <meta name="viewport" content="initial-scale=1, width=device-width, viewport-fit=cover, user-scalable=yes">
+        <meta name="color-scheme" content="light dark">
+        <link rel="stylesheet" href="css/index.css">
+        <title>Pixelfed المركزي</title>
+    </head>
+    <body>
+        <div class="app">
+            <div id="loading" class="loading">
+                <div class="logo">
+                    <h1>📸 Pixelfed</h1>
+                    <p>النسخة المركزية</p>
+                </div>
+                <div class="spinner"></div>
+                <p>جاري التحميل...</p>
+            </div>
+            <iframe id="pixelfed-frame" src="" style="display:none; width:100%; height:100%; border:none;"></iframe>
+        </div>
+        <script src="cordova.js"></script>
+        <script src="js/index.js"></script>
+    </body>
+</html>
